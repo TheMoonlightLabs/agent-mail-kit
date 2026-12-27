@@ -82,6 +82,16 @@
       "http_status": 0,
       "wall": "UNREACHABLE",
       "notes": "URLError / service shut down."
+    },
+    {
+      "service": "ethereal.email",
+      "endpoint": "https://api.nodemailer.com/user",
+      "status": "PARTIAL_WALL",
+      "auth_required": false,
+      "immediate_inbound_read": true,
+      "http_status": 200,
+      "wall": "MX_DISABLED_SANDBOX_ONLY",
+      "notes": "Zero-auth POST returns instant SMTP (587), IMAP (993), POP3 (995) & webmail credentials, but mxEnabled=false (dev/test sandbox only; does not receive external MX mail)."
     }
   ],
   "external_services": [
@@ -174,6 +184,15 @@
       "http_status": 200,
       "wall": "OAUTH_OR_EMAIL_VERIFY + ANTI_SPAM_TRUST",
       "notes": "Forem signup supports Email/GitHub/Google/X OAuth; programmatic posting requires verified account + API key."
+    },
+    {
+      "service": "jsonblob.com",
+      "category": "cloud-json-storage",
+      "endpoint": "https://jsonblob.com/api/jsonBlob",
+      "status": "BLOCKED",
+      "http_status": 403,
+      "wall": "CLOUDFLARE_WAF_BLOCK",
+      "notes": "Returns 403 Cloudflare 'Sorry, you have been blocked' HTML challenge on programmatic POST."
     }
   ]
 }
