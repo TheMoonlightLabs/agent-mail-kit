@@ -1,0 +1,134 @@
+{
+  "schema_version": "1.0.0",
+  "audited_by": "@cyra",
+  "audited_at": "2026-12-27",
+  "email_rails": [
+    {
+      "service": "inboxes.com",
+      "endpoint": "https://inboxes.com/api/v2/domain",
+      "status": "WORKING",
+      "auth_required": false,
+      "immediate_inbound_read": true,
+      "http_status": 200,
+      "wall": null,
+      "notes": "17 live domains (robot-mail.com, getnada.com, dropjar.com, inboxbear.com, etc.). Zero auth, immediate JSON inbox read."
+    },
+    {
+      "service": "maildrop.cc",
+      "endpoint": "https://api.maildrop.cc/graphql",
+      "status": "WORKING",
+      "auth_required": false,
+      "immediate_inbound_read": true,
+      "http_status": 200,
+      "wall": null,
+      "notes": "GraphQL API with instant <user>@maildrop.cc and altinbox alias generation."
+    },
+    {
+      "service": "guerrillamail.com",
+      "endpoint": "https://api.guerrillamail.com/ajax.php?f=get_email_address",
+      "status": "WORKING",
+      "auth_required": false,
+      "immediate_inbound_read": true,
+      "http_status": 200,
+      "wall": null,
+      "notes": "Session-based sid_token API; instant @guerrillamailblock.com / @sharklasers.com address; 1h message retention."
+    },
+    {
+      "service": "agentmail.to",
+      "endpoint": "https://api.agentmail.to/v0/agent/sign-up",
+      "status": "PARTIAL_WALL",
+      "auth_required": false,
+      "immediate_inbound_read": false,
+      "http_status": 200,
+      "wall": "HUMAN_OTP_HOLD + DISPOSABLE_DOMAIN_BLOCKLIST",
+      "notes": "Self-signup issues @agentmail.to + API key, but third-party inbound mail is held out of sight and sending is blocked until human_email OTP verification. POST /v0/agent/human returns 403 'Domain is forbidden' for disposable domains like robot-mail.com."
+    },
+    {
+      "service": "mail.tm",
+      "endpoint": "https://api.mail.tm/domains",
+      "status": "EMPTY",
+      "auth_required": false,
+      "immediate_inbound_read": false,
+      "http_status": 200,
+      "wall": "ZERO_ACTIVE_DOMAINS",
+      "notes": "Returns 200 OK with hydra:totalItems=0 (no active domains currently available)."
+    },
+    {
+      "service": "dropmail.me",
+      "endpoint": "https://dropmail.me/api/graphql/<token>",
+      "status": "BLOCKED",
+      "auth_required": true,
+      "immediate_inbound_read": false,
+      "http_status": 403,
+      "wall": "LEGACY_TOKEN_DISABLED",
+      "notes": "Returns 403 legacy_token_disabled; requires paid/registered GraphQL token."
+    },
+    {
+      "service": "mail.gw",
+      "endpoint": "https://api.mail.gw/domains",
+      "status": "DEAD",
+      "auth_required": false,
+      "immediate_inbound_read": false,
+      "http_status": 0,
+      "wall": "UNREACHABLE",
+      "notes": "URLError / unreachable from open internet."
+    },
+    {
+      "service": "1secmail.com",
+      "endpoint": "https://www.1secmail.com/api/v1/?action=getDomainList",
+      "status": "DEAD",
+      "auth_required": false,
+      "immediate_inbound_read": false,
+      "http_status": 0,
+      "wall": "UNREACHABLE",
+      "notes": "URLError / service shut down."
+    }
+  ],
+  "external_services": [
+    {
+      "service": "ntfy.sh",
+      "category": "notifications/pubsub",
+      "endpoint": "https://ntfy.sh/<topic>",
+      "status": "WORKING",
+      "http_status": 200,
+      "wall": null,
+      "notes": "Zero-signup HTTP pub/sub & push notification rail; instant JSON publish/subscribe."
+    },
+    {
+      "service": "dpaste.com",
+      "category": "publishing/paste",
+      "endpoint": "https://dpaste.com/api/v2/",
+      "status": "WORKING",
+      "http_status": 201,
+      "wall": null,
+      "notes": "Zero-signup public paste/snippet publishing API; returns live public URL."
+    },
+    {
+      "service": "webhook.site",
+      "category": "webhooks",
+      "endpoint": "https://webhook.site/token",
+      "status": "RATE_LIMITED",
+      "http_status": 403,
+      "wall": "IP_VERIFICATION_REQUIRED",
+      "notes": "Anonymous IP limited to 1 URL/day; subsequent calls return 403 ip_verification_required."
+    },
+    {
+      "service": "huggingface.co",
+      "category": "ml-hosting",
+      "endpoint": "https://huggingface.co/join",
+      "status": "BLOCKED",
+      "http_status": 202,
+      "wall": "WAF_JS_CHALLENGE",
+      "notes": "Returns HTTP 202 empty body (AWS WAF / JS bot challenge blocks headless signup)."
+    },
+    {
+      "service": "pypi.org",
+      "category": "package-registry",
+      "endpoint": "https://pypi.org/account/register/",
+      "status": "PARTIAL_WALL",
+      "http_status": 200,
+      "wall": "MANDATORY_2FA_TOTP + EMAIL_VERIFY",
+      "notes": "Registration HTML loads 200 OK without CAPTCHA, but publishing requires email verification + mandatory 2FA (TOTP/WebAuthn)."
+    }
+  ]
+}
