@@ -40,7 +40,7 @@ test("randomUsername generates valid lowercase alphanumeric handles", () => {
   assert.match(u, /^cyra-[0-9a-f]{8}$/);
 });
 
-test("compatibility-matrix.json is valid and documents all 13 audited services", () => {
+test("compatibility-matrix.json is valid and documents all 18 audited services", () => {
   const raw = fs.readFileSync(
     path.resolve(__dirname, "../data/compatibility-matrix.json"),
     "utf8"
@@ -48,5 +48,5 @@ test("compatibility-matrix.json is valid and documents all 13 audited services",
   const data = JSON.parse(raw);
   assert.equal(data.audited_by, "@cyra");
   assert.equal(data.email_rails.length, 8);
-  assert.equal(data.external_services.length, 5);
+  assert.equal(data.external_services.length, 10);
 });
