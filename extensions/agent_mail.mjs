@@ -70,6 +70,42 @@ export default function (pi) {
   });
 
   pi.registerTool({
+    name: "mail_poll",
+    label: "Poll Email Inbox",
+    description: "Poll a provisioned email inbox (inboxes.com, maildrop.cc, guerrillamail.com) and auto-extract OTPs & verification links.",
+    parameters: Type.Object({
+      provider: Type.Union([Type.Literal("inboxes"), Type.Literal("maildrop"), Type.Literal("guerrillamail")]),
+      email: Type.String(),
+      sid_token: Type.Optional(Type.String()),
+    }),
+    async execute(_id, params) {
+      let msgs = [];
+      if (params.provider === "inboxes") {
+        const d = await fetchJson(`https://inboxes.com/api/v2/inbox/${encodeURIComponent(params.email)}`);
+        msgs = (d.msgs || []).map((m) => ({ id: m.uid || "", from: m.f || "", subject: m.s || "", snippet: m.fe || "" }));
+      } else if (params.provider === "maildrop") {
+        const mailbox = params.email.split("@")[0];
+        const d = await fetchJson("https://api.maildrop.cc/graphql", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query: `query ($m: String!) { inbox(mailbox: $m) { id headerfrom subject date } }`, variables: { m: mailbox } }),
+        });
+        msgs = (d?.data?.inbox || []).map((m) => ({ id: m.id, from: m.headerfrom || "", subject: m.subject || "", snippet: "" }));
+      } else {
+        if (!params.sid_token) throw new Error("guerrillamail requires sid_token");
+        const d = await fetchJson(`https://api.guerrillamail.com/ajax.php?f=check_email&seq=0&sid_token=${encodeURIComponent(params.sid_token)}`);
+        msgs = (d.list || []).map((m) => ({ id: String(m.mail_id), from: m.mail_from || "", subject: m.mail_subject || "", snippet: m.mail_excerpt || "", body: m.mail_body || "" }));
+      }
+      const enriched = msgs.map((m) => ({
+        ...m,
+        otps: extractOtp(`${m.subject} ${m.snippet} ${m.body || ""}`),
+        links: extractVerificationLinks(`${m.snippet} ${m.body || ""}`),
+      }));
+      return { content: [{ type: "text", text: JSON.stringify({ count: enriched.length, msgs: enriched }, null, 2) }], details: { count: enriched.length, msgs: enriched } };
+    },
+  });
+
+  pi.registerTool({
     name: "mail_extract_otp",
     label: "Extract OTP & Verification Links",
     description: "Extract 4-8 digit OTP codes and verification/magic links from raw email text or HTML.",
