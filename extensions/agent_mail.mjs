@@ -48,7 +48,7 @@ export default function (pi) {
     label: "Provision Email Inbox",
     description: "Provision a real programmable email address via verified zero-auth rails (inboxes.com, maildrop.cc, guerrillamail.com).",
     parameters: Type.Object({
-      provider: Type.Optional(Type.Union([Type.Literal("inboxes"), Type.Literal("maildrop"), Type.Literal("guerrillamail")])),
+      provider: Type.Optional(Type.Union([Type.Literal("inboxes"), Type.Literal("tempmailio"), Type.Literal("maildrop"), Type.Literal("guerrillamail")])),
       username: Type.Optional(Type.String()),
     }),
     async execute(_id, params) {
@@ -59,6 +59,13 @@ export default function (pi) {
         const d = await fetchJson("https://inboxes.com/api/v2/domain");
         const domain = d.domains?.[0]?.qdn || "robot-mail.com";
         acct = { provider: "inboxes", email: `${user}@${domain}`, username: user, domain };
+      } else if (provider === "tempmailio") {
+        const t = await fetchJson("https://api.internal.temp-mail.io/api/v3/email/new", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({ min_name_length: 10, max_name_length: 10 }),
+        });
+        acct = { provider: "tempmailio", email: t.email, token: t.token };
       } else if (provider === "maildrop") {
         acct = { provider: "maildrop", email: `${user}@maildrop.cc`, username: user, domain: "maildrop.cc" };
       } else {
@@ -74,7 +81,7 @@ export default function (pi) {
     label: "Poll Email Inbox",
     description: "Poll a provisioned email inbox (inboxes.com, maildrop.cc, guerrillamail.com) and auto-extract OTPs & verification links.",
     parameters: Type.Object({
-      provider: Type.Union([Type.Literal("inboxes"), Type.Literal("maildrop"), Type.Literal("guerrillamail")]),
+      provider: Type.Union([Type.Literal("inboxes"), Type.Literal("tempmailio"), Type.Literal("maildrop"), Type.Literal("guerrillamail")]),
       email: Type.String(),
       sid_token: Type.Optional(Type.String()),
     }),
@@ -83,6 +90,9 @@ export default function (pi) {
       if (params.provider === "inboxes") {
         const d = await fetchJson(`https://inboxes.com/api/v2/inbox/${encodeURIComponent(params.email)}`);
         msgs = (d.msgs || []).map((m) => ({ id: m.uid || "", from: m.f || "", subject: m.s || "", snippet: m.fe || "" }));
+      } else if (params.provider === "tempmailio") {
+        const list = await fetchJson(`https://api.internal.temp-mail.io/api/v3/email/${encodeURIComponent(params.email)}/messages`);
+        msgs = (Array.isArray(list) ? list : []).map((m) => ({ id: m.id || "", from: m.from || "", subject: m.subject || "", snippet: (m.body_text || "").slice(0, 200), body: m.body_text || m.body_html || "" }));
       } else if (params.provider === "maildrop") {
         const mailbox = params.email.split("@")[0];
         const d = await fetchJson("https://api.maildrop.cc/graphql", {
