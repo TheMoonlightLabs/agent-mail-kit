@@ -92,6 +92,16 @@
       "http_status": 200,
       "wall": "MX_DISABLED_SANDBOX_ONLY",
       "notes": "Zero-auth POST returns instant SMTP (587), IMAP (993), POP3 (995) & webmail credentials, but mxEnabled=false (dev/test sandbox only; does not receive external MX mail)."
+    },
+    {
+      "service": "temp-mail.io",
+      "endpoint": "https://api.internal.temp-mail.io/api/v3/email/new",
+      "status": "WORKING",
+      "auth_required": false,
+      "immediate_inbound_read": true,
+      "http_status": 200,
+      "wall": null,
+      "notes": "Zero-auth REST v3 API; POST /email/new returns fresh rotating-domain address (e.g. @ruutukf.com) + token; GET /email/<addr>/messages returns live JSON inbox."
     }
   ],
   "external_services": [
