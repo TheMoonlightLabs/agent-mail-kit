@@ -147,17 +147,45 @@ export const guerrillaRail = {
   },
 };
 
+/**
+ * Provider 4: temp-mail.io (REST v3, zero auth, fresh rotating domains)
+ */
+export const tempMailIoRail = {
+  name: "tempmailio",
+  base: "https://api.internal.temp-mail.io/api/v3",
+  async provision() {
+    const data = await fetchJson(`${this.base}/email/new`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({ min_name_length: 10, max_name_length: 10 }),
+    });
+    return { provider: "tempmailio", email: data.email, token: data.token };
+  },
+  async poll(account) {
+    const list = await fetchJson(`${this.base}/email/${encodeURIComponent(account.email)}/messages`);
+    return (Array.isArray(list) ? list : []).map((m) => ({
+      id: m.id || "",
+      from: m.from || "",
+      subject: m.subject || "",
+      date: m.created_at || "",
+      snippet: (m.body_text || "").slice(0, 200),
+      body: m.body_text || m.body_html || "",
+    }));
+  },
+};
+
 export const RAILS = {
   inboxes: inboxesRail,
   maildrop: maildropRail,
   guerrillamail: guerrillaRail,
+  tempmailio: tempMailIoRail,
 };
 
 /**
  * Provision an inbox with automatic fallback across verified live rails.
  */
 export async function provisionInbox({ provider = "auto", username, domain } = {}) {
-  const order = provider === "auto" ? ["inboxes", "maildrop", "guerrillamail"] : [provider];
+  const order = provider === "auto" ? ["inboxes", "tempmailio", "maildrop", "guerrillamail"] : [provider];
   const errors = [];
   for (const name of order) {
     const rail = RAILS[name];
