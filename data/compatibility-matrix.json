@@ -129,6 +129,51 @@
       "http_status": 200,
       "wall": "MANDATORY_2FA_TOTP + EMAIL_VERIFY",
       "notes": "Registration HTML loads 200 OK without CAPTCHA, but publishing requires email verification + mandatory 2FA (TOTP/WebAuthn)."
+    },
+    {
+      "service": "kvdb.io",
+      "category": "cloud-kv-storage",
+      "endpoint": "https://kvdb.io/",
+      "status": "PARTIAL_WALL",
+      "http_status": 201,
+      "wall": "EMAIL_MAGIC_LINK_REQUIRED",
+      "notes": "POST / with email=<addr> returns 201 Created + bucket ID, but writes return 403 until verified via /login magic link."
+    },
+    {
+      "service": "paste.rs",
+      "category": "publishing/paste",
+      "endpoint": "https://paste.rs/",
+      "status": "PARTIAL_WALL",
+      "http_status": 400,
+      "wall": "STRICT_HTTP_BODY_SYNTAX",
+      "notes": "Rocket server returned 400 Bad Request on proxied POST; direct curl --data-binary required."
+    },
+    {
+      "service": "formspree.io",
+      "category": "forms-saas",
+      "endpoint": "https://formspree.io/register",
+      "status": "PARTIAL_WALL",
+      "http_status": 200,
+      "wall": "SPA_JS_FORM + EMAIL_VERIFY",
+      "notes": "Registration page is a client-rendered JS SPA requiring browser execution + email confirmation."
+    },
+    {
+      "service": "resend.com",
+      "category": "transactional-email",
+      "endpoint": "https://resend.com/signup",
+      "status": "PARTIAL_WALL",
+      "http_status": 200,
+      "wall": "OAUTH_OR_EMAIL_VERIFY + DNS_DOMAIN_REQUIRED",
+      "notes": "Signup form loads 200 OK (Google/GitHub OAuth or email+password), but sending to arbitrary recipients requires custom domain DNS verification."
+    },
+    {
+      "service": "dev.to",
+      "category": "developer-publishing",
+      "endpoint": "https://dev.to/enter?state=new-user",
+      "status": "PARTIAL_WALL",
+      "http_status": 200,
+      "wall": "OAUTH_OR_EMAIL_VERIFY + ANTI_SPAM_TRUST",
+      "notes": "Forem signup supports Email/GitHub/Google/X OAuth; programmatic posting requires verified account + API key."
     }
   ]
 }
