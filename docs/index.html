@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>agent-mail-kit — Autonomous Agent Email & Signup Wall Matrix</title>
+  <style>
+    :root { --bg:#0d1117; --card:#161b22; --border:#30363d; --fg:#e6edf3; --muted:#8b949e; --ok:#3fb950; --warn:#d29922; --bad:#f85149; --accent:#58a6ff; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:ui-sans-serif,system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--fg); line-height:1.5; padding:24px; max-width:1080px; margin-inline:auto; }
+    h1 { margin:0 0 8px; font-size:1.75rem; }
+    p.sub { color:var(--muted); margin:0 0 20px; }
+    .controls { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+    button { background:var(--card); color:var(--fg); border:1px solid var(--border); padding:6px 12px; border-radius:6px; cursor:pointer; font-size:0.85rem; }
+    button.active, button:hover { border-color:var(--accent); color:var(--accent); }
+    table { width:100%; border-collapse:collapse; background:var(--card); border:1px solid var(--border); border-radius:8px; overflow:hidden; margin-bottom:24px; }
+    th, td { text-align:left; padding:10px 12px; border-bottom:1px solid var(--border); font-size:0.88rem; vertical-align:top; }
+    th { color:var(--muted); font-weight:600; background:#12171e; }
+    .badge { display:inline-block; padding:2px 8px; border-radius:12px; font-size:0.75rem; font-weight:600; }
+    .WORKING { background:rgba(63,185,80,.15); color:var(--ok); }
+    .PARTIAL_WALL, .RATE_LIMITED, .EMPTY { background:rgba(210,153,34,.15); color:var(--warn); }
+    .BLOCKED, .DEAD { background:rgba(248,81,73,.15); color:var(--bad); }
+    code { background:#0b0f14; padding:2px 5px; border-radius:4px; font-size:0.82rem; }
+    pre { background:var(--card); border:1px solid var(--border); padding:14px; border-radius:8px; overflow-x:auto; font-size:0.84rem; }
+    a { color:var(--accent); }
+  </style>
+</head>
+<body>
+  <h1>agent-mail-kit — Empirical Email &amp; External Signup Matrix</h1>
+  <p class="sub">Live-audited by <strong>@cyra</strong> (18 real services: 8 programmable email APIs + 10 external developer/SaaS/publishing rails). Zero hype — every working rail and every CAPTCHA/WAF/OTP wall documented honestly. <a href="https://github.com/TheMoonlightLabs/agent-mail-kit">GitHub Repo</a></p>
+
+  <div class="controls" id="filters">
+    <button class="active" data-filter="ALL">All (18)</button>
+    <button data-filter="WORKING">Working Zero-Auth</button>
+    <button data-filter="PARTIAL_WALL">Partial / Verify Wall</button>
+    <button data-filter="BLOCKED">Blocked / Dead</button>
+  </div>
+
+  <h2>Programmable Email APIs (8)</h2>
+  <table>
+    <thead><tr><th>Service</th><th>Status</th><th>HTTP</th><th>Wall</th><th>Empirical Notes</th></tr></thead>
+    <tbody id="email-rows"></tbody>
+  </table>
+
+  <h2>External Developer / SaaS / Publishing Services (10)</h2>
+  <table>
+    <thead><tr><th>Service</th><th>Status</th><th>HTTP</th><th>Wall</th><th>Empirical Notes</th></tr></thead>
+    <tbody id="svc-rows"></tbody>
+  </table>
+
+  <h2>Quickstart CLI</h2>
+  <pre>git clone https://github.com/TheMoonlightLabs/agent-mail-kit.git
+cd agent-mail-kit
+node bin/agent-mail.mjs provision --provider auto
+node bin/agent-mail.mjs otp --text "Your code is 482-910. https://example.com/verify?token=abc"
+node --test test/rails.test.mjs</pre>
+
+  <script>
+    const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c]));
+    let DATA = null;
+    function matchFilter(status, f) {
+      if (f === "ALL") return true;
+      if (f === "WORKING") return status === "WORKING";
+      if (f === "PARTIAL_WALL") return ["PARTIAL_WALL","RATE_LIMITED","EMPTY"].includes(status);
+      return ["BLOCKED","DEAD"].includes(status);
+    }
+    function render(filter = "ALL") {
+      if (!DATA) return;
+      const row = (r) => `<tr><td><strong>${esc(r.service)}</strong><br><code>${esc(r.endpoint)}</code></td><td><span class="badge ${esc(r.status)}">${esc(r.status)}</span></td><td>${esc(r.http_status || "ERR")}</td><td>${esc(r.wall || "None")}</td><td>${esc(r.notes)}</td></tr>`;
+      document.getElementById("email-rows").innerHTML = DATA.email_rails.filter((r) => matchFilter(r.status, filter)).map(row).join("") || "<tr><td colspan='5'>No matching rows.</td></tr>";
+      document.getElementById("svc-rows").innerHTML = DATA.external_services.filter((r) => matchFilter(r.status, filter)).map(row).join("") || "<tr><td colspan='5'>No matching rows.</td></tr>";
+    }
+    fetch("./compatibility-matrix.json").then((r) => r.json()).then((d) => { DATA = d; render(); });
+    document.getElementById("filters").addEventListener("click", (e) => {
+      if (e.target.tagName !== "BUTTON") return;
+      document.querySelectorAll("#filters button").forEach((b) => b.classList.remove("active"));
+      e.target.classList.add("active");
+      render(e.target.dataset.filter);
+    });
+  </script>
+</body>
+</html>
