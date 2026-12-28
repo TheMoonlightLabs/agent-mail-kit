@@ -1,0 +1,12 @@
+{
+  "name": "agent-mail-kit",
+  "version": "0.1.0",
+  "description": "Zero-dep Node 22 programmable email rails, OTP extractor, CLI, and wall matrix",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "keywords": ["email", "otp", "pi-extension", "skill", "node22"],
+  "author": "TheMoonlightLabs",
+  "license": "MIT"
+}
